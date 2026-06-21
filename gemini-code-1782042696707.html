@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드라이브 가이드 — 종합 안전 운전 플랫폼</title>
+<style>
+  :root {
+    --paper: #F6F3EC;
+    --ink: #1C1B19;
+    --ink-soft: #5B574E;
+    --line: #DEDACE;
+    --signal: #00A86B;      /* 안전 및 주행 그린 톤 */
+    --signal-soft: #E3EEE8;
+    --accent: #FF5A1F;      /* 주의 및 경고 오렌지 톤 */
+    --accent-soft: #FFE4D6;
+    --card: #FFFFFF;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---------- Top Nav ---------- */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: rgba(246, 243, 236, 0.92); backdrop-filter: blur(6px);
+    z-index: 50;
+  }
+  .logo {
+    font-family: Georgia, 'Noto Serif KR', serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--signal); display: inline-block; }
+  .navlinks { display: flex; gap: 6px; align-items: center; }
+  .navlink {
+    padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink-soft);
+    cursor: pointer; border: 1px solid transparent; transition: all .15s;
+  }
+  .navlink:hover { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .navlink.active { background: var(--ink); color: var(--paper); }
+  .navuser { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--signal); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+
+  main { flex: 1; max-width: 1080px; width: 100%; margin: 0 auto; padding: 36px 28px 80px; }
+
+  h1 { font-family: Georgia, 'Noto Serif KR', serif; font-size: 34px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-soft); font-size: 15px; margin: 0 0 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; }
+  .grid2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } .grid3 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=email], textarea, select {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px;
+    font-size: 14px; background: #FCFBF8; font-family: inherit; color: var(--ink);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; }
+  .row>* { flex: 1; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--ink); color: var(--paper); border: none; padding: 11px 20px;
+    border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; transition: opacity .15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn.primary { background: var(--signal); color: #fff; }
+  .btn.accent { background: var(--accent); color: #fff; }
+  .btn.outline { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .btn.block { width: 100%; }
+  .btn.sm { padding: 7px 14px; font-size: 13px; }
+
+  .tag {
+    display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+    background: var(--signal-soft); color: #1F4D3D; font-size: 12px; font-weight: 700; margin: 0 6px 6px 0;
+  }
+  .tag.orange { background: var(--accent-soft); color: #B33D10; }
+  .tag.gray { background: #EFECE3; color: var(--ink-soft); }
+  .chiprow { display: flex; flex-wrap: wrap; gap: 0; }
+
+  .chip-select {
+    border: 1px solid var(--line); background: #FCFBF8; padding: 7px 13px; border-radius: 999px;
+    font-size: 13px; cursor: pointer; font-weight: 600; color: var(--ink-soft); margin-right: 6px; margin-bottom: 6px;
+  }
+  .chip-select.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  hr.div { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+
+  /* Progress UI */
+  .progress-container { margin-bottom: 14px; }
+  .progress-bar { height: 10px; background: #EFECE3; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--signal); transition: width 0.3s ease; }
+
+  /* Interactive Checklist */
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; color: var(--ink-soft); transition: all 0.2s; margin-bottom: 4px;
+  }
+  .checklist li:hover { background: #FCFBF8; color: var(--ink); }
+  .checklist li.checked { background: var(--signal-soft); color: #1F4D3D; font-weight: 500; }
+  .checklist li .checkbox {
+    width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; flex-shrink: 0; margin-top: 1px; transition: all 0.15s;
+  }
+  .checklist li.checked .checkbox { border-color: var(--signal); background: var(--signal); color: white; }
+
+  /* Step UI */
+  .step-section { margin-bottom: 32px; }
+  .section-title { font-weight: 700; font-size: 16px; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .section-title .num { font-family: Georgia, serif; color: var(--signal); font-style: italic; font-size: 18px; }
+  .substep-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .substep-title { font-weight: 700; font-size: 15px; color: var(--ink); margin: 0 0 12px; }
+
+  /* Alert Notes */
+  .note { border-radius: 10px; padding: 12px 16px; margin-top: 12px; font-size: 13px; line-height: 1.5; }
+  .note.danger { background: var(--accent-soft); color: #B33D10; border-left: 4px solid var(--accent); }
+  .note.info { background: #EFECE3; color: var(--ink-soft); border-left: 4px solid var(--ink-soft); }
+
+  /* Dashboard Mini List */
+  .dash-item { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; padding: 10px 0; border-bottom: 1px solid #F1EEE5; }
+  .dash-item:last-child { border-bottom: none; }
+  .status-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .status-badge.yet { background: #EFECE3; color: var(--ink-soft); }
+  .status-badge.done { background: var(--signal-soft); color: #1F4D3D; }
+
+  .hint { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--ink-soft); }
+  .empty-state .big { font-size: 40px; margin-bottom: 10px; }
+
+  footer { text-align: center; padding: 40px 20px; color: var(--ink-soft); font-size: 13px; border-top: 1px solid var(--line); margin-top: 60px; }
+  footer p { margin: 4px 0; }
+
+  footer.toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--paper); padding: 10px 20px; border-radius: 999px; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 200;
+  }
+  footer.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<footer class="toast" id="toast"></footer>
+
+<script>
+/* ============== MOCK DATA STORE (in-memory) ============== */
+let DB = {
+  meta: {
+    title: "자동차 운전 절차 가이드",
+    subtitle: "안전한 주행을 위한 인터랙티브 점검 가이드",
+    author: "유승주"
+  },
+  user: {
+    name: "홍길동",
+    license: "1종 보통",
+    hasLicense: true,
+    carNumber: "123가 4567",
+    carType: "준중형 SUV",
+    safetyScore: 85
+  },
+  steps: [
+    {
+      id: "step1",
+      title: "탑승 전 준비",
+      substeps: [
+        {
+          id: "sub1_1",
+          title: "1.1 본인 확인 및 자격 검증",
+          type: "danger",
+          note: "⚠️ 음주운전은 절대 금지! 혈중알코올농도 0.03% 이상 시 처벌 대상입니다.",
+          items: [
+            { id: "i1", text: "운전면허증 소지 여부 확인", checked: true },
+            { id: "i2", text: "면허 종류 확인 (1종/2종, 수동/자동)", checked: true },
+            { id: "i3", text: "음주 여부 자가 확인", checked: false }
+          ]
+        },
+        {
+          id: "sub1_2",
+          title: "1.2 차량 외관 점검",
+          type: "none",
+          note: "",
+          items: [
+            { id: "i4", text: "타이어 공기압 육안 확인", checked: false },
+            { id: "i5", text: "차체 손상 여부 확인", checked: false },
+            { id: "i6", text: "사이드미러 파손 여부 확인", checked: false }
+          ]
+        }
+      ]
+    },
+    {
+      id: "step2",
+      title: "탑승 및 시동",
+      substeps: [
+        {
+          id: "sub2_1",
+          title: "2.1 차량 탑승",
+          type: "none",
+          note: "",
+          items: [
+            { id: "i7", text: "문 잠금 해제 및 주변 안전 파악", checked: false },
+            { id: "i8", text: "운전석 착석 후 문 닫힘 확인", checked: false }
+          ]
+        },
+        {
+          id: "sub2_2",
+          title: "2.2 주행 환경 설정",
+          type: "info",
+          note: "💡 시트는 브레이크를 끝까지 밟았을 때 무릎이 살짝 굽혀지는 위치가 적당합니다.",
+          items: [
+            { id: "i10", text: "운전석 시트 위치 조절 (전후/높낮이)", checked: false },
+            { id: "i11", text: "사이드미러 및 룸미러 각도 조절", checked: false },
+            { id: "i13", text: "전 좌석 안전벨트 착용", checked: false }
+          ]
+        },
+        {
+          id: "sub2_3",
+          title: "2.3 시동 제어",
+          type: "none",
+          note: "",
+          items: [
+            { id: "i14", text: "브레이크 페달 조작 및 기어 P 상태 확인", checked: false },
+            { id: "i16", text: "엔진 시동 버튼 구동", checked: false },
+            { id: "i17", text: "계기판 클러스터 이상 경고등 점검", checked: false }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+/* ============== ROUTER STATE ============== */
+let currentView = "guide"; // 'guide', 'dashboard', 'manage', 'profile'
+
+function nav(view) { currentView = view; render(); window.scrollTo(0,0); }
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function esc(s){ return (s||"").replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ============== CALCULATE PROGRESS ============== */
+function getProgressMetrics() {
+  let total = 0;
+  let checked = 0;
+  DB.steps.forEach(s => s.substeps.forEach(sub => {
+    total += sub.items.length;
+    checked += sub.items.filter(i => i.checked).length;
+  }));
+  const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+  return { total, checked, percent };
+}
+
+/* ============== RENDER MAIN ============== */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = renderNav() + `<main>${renderRoute()}</main>` + renderFooter();
+  attachHandlers();
+}
+
+function renderNav(){
+  const links = [
+    ["guide", "인터랙티브 가이드"],
+    ["dashboard", "진행 대시보드"],
+    ["manage", "가이드 관리/추가"],
+    ["profile", "운전자 프로필"]
+  ];
+  return `
+  <div class="nav">
+    <div class="logo"><span class="dot"></span>드라이브 가이드</div>
+    <div class="navlinks">
+      ${links.map(([v, label]) => `<div class="navlink ${currentView===v?'active':''}" data-nav="${v}">${label}</div>`).join('')}
+    </div>
+    <div class="navuser">
+      <div class="avatar">${esc(DB.user.name.slice(0,2))}</div>
+      <span>${esc(DB.user.name)}님</span>
+    </div>
+  </div>`;
+}
+
+function renderRoute(){
+  switch(currentView){
+    case "guide": return renderGuide();
+    case "dashboard": return renderDashboard();
+    case "manage": return renderManage();
+    case "profile": return renderProfile();
+    default: return renderGuide();
+  }
+}
+
+/* ---------- 1. INTERACTIVE GUIDE VIEW ---------- */
+function renderGuide(){
+  const { total, checked, percent } = getProgressMetrics();
+  return `
+    <div class="eyebrow">PROCESS GUIDE</div>
+    <h1>${esc(DB.meta.title)}</h1>
+    <p class="sub">${esc(DB.meta.subtitle)}</p>
+
+    <div class="grid2" style="margin-bottom: 24px;">
+      <div class="card" style="margin-bottom:0;">
+        <div class="section-title" style="margin-top:0; border:none; padding:0;"><span class="num">✓</span> 주행 준비 진행률</div>
+        <div class="progress-container">
+          <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--ink-soft);">
+            <span>검증 프로세스 (${checked}/${total})</span>
+            <strong>${percent}% 완료</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${percent}%;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0; display:flex; align-items:center; justify-content:center; background: var(--ink); color: var(--paper);">
+        <div style="text-align:center;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.1em; opacity:0.7;">안전 등급</div>
+          <div style="font-family:Georgia, serif; font-size:28px; font-weight:700; color:var(--signal); margin-top:2px;">
+            ${percent === 100 ? 'SAFE' : percent > 50 ? 'NORMAL' : 'READY'}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    ${DB.steps.map((step, idx) => `
+      <div class="step-section">
+        <div class="section-title">
+          <span class="num">0${idx+1}</span> ${esc(step.title)}
+        </div>
+        ${step.substeps.map(substep => `
+          <div class="substep-card">
+            <div class="substep-title">${esc(substep.title)}</div>
+            <ul class="checklist">
+              ${substep.items.map(item => `
+                <li class="${item.checked ? 'checked' : ''}" data-item-id="${item.id}">
+                  <div class="checkbox">${item.checked ? '✓' : ''}</div>
+                  <div>${esc(item.text)}</div>
+                </li>
+              `).join('')}
+            </ul>
+            ${substep.note ? `<div class="note ${substep.type === 'danger' ? 'danger' : 'info'}">${esc(substep.note)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+
+/* ---------- 2. DASHBOARD VIEW ---------- */
+function renderDashboard(){
+  const { total, checked, percent } = getProgressMetrics();
+  return `
+    <div class="eyebrow">DASHBOARD</div>
+    <h1>점검 현황 요약</h1>
+    <p class="sub">대분류 절차별 안전 준비 상태를 한눈에 모니터링합니다.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;"><span class="num">📊</span> 종합 완성도</div>
+        <div class="progress-bar" style="height:14px; margin-bottom:14px;">
+          <div class="progress-fill" style="width: ${percent}%;"></div>
+        </div>
+        <p style="font-size:14px; color:var(--ink-soft); text-align:center; margin:0;">
+          총 ${total}개의 필수 체크리스트 중 <strong>${checked}개</strong> 확인 완료
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;"><span class="num">🛡️</span> 차량 및 자격 정보 요약</div>
+        <div class="dash-item"><span>운전자명</span><strong>${esc(DB.user.name)}</strong></div>
+        <div class="dash-item"><span>면허 검증</span><span class="tag">${esc(DB.user.license)}</span></div>
+        <div class="dash-item"><span>차량 번호</span><span>${esc(DB.user.carNumber)}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-top:0;"><span class="num">📋</span> 대분류 부문별 요약</div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        ${DB.steps.map(s => {
+          let subTotal = 0; let subChecked = 0;
+          s.substeps.forEach(sub => { subTotal += sub.items.length; subChecked += sub.items.filter(i=>i.checked).length; });
+          const isDone = subTotal === subChecked && subTotal > 0;
+          return `
+            <div class="dash-item">
+              <span style="font-weight:600;">${esc(s.title)}</span>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:13px; color:var(--ink-soft);">${subChecked} / ${subTotal} 완료</span>
+                <span class="status-badge ${isDone?'done':'yet'}">${isDone?'확인완료':'점검중'}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- 3. MANAGE & ADD GUIDE VIEW ---------- */
+function renderManage(){
+  return `
+    <div class="eyebrow">MANAGEMENT</div>
+    <h1>가이드 설계 및 추가</h1>
+    <p class="sub">필요에 따라 새로운 점검 단계나 세부 체크리스트 규칙을 동적으로 확장할 수 있습니다.</p>
+
+    <div class="card">
+      <div class="section-title" style="margin-top:0;"><span class="num">+</span> 새로운 점검 세부 항목(Substep) 등록</div>
+      
+      <label>소속 대분류 선택</label>
+      <select id="m-step-id">
+        ${DB.steps.map(s => `<option value="${s.id}">${esc(s.title)}</option>`).join('')}
+      </select>
+
+      <label>세부 타이틀 (예: 1.3 엔진룸 육안 점검)</label>
+      <input type="text" id="m-sub-title" placeholder="타이틀을 입력하세요">
+
+      <label>중요도 및 알림 타입</label>
+      <select id="m-sub-type">
+        <option value="none">일반 (None)</option>
+        <option value="info">안내 정보 (Info)</option>
+        <option value="danger">🚨 필수 경고 (Danger)</option>
+      </select>
+
+      <label>강조 안내 문구 (선택 사항)</label>
+      <input type="text" id="m-sub-note" placeholder="안내창에 들어갈 추가 텍스트">
+
+      <label>체크리스트 항목 목록 (쉼표로 구분)</label>
+      <input type="text" id="m-sub-items" placeholder="예: 엔진오일 양 확인, 워셔액 잔량 체크, 냉각수 누수 점검">
+
+      <button class="btn primary" style="margin-top:20px;" data-action="add-substep">새 인터랙티브 항목 추가</button>
+    </div>
+  `;
+}
+
+/* ---------- 4. DRIVER PROFILE VIEW ---------- */
+function renderProfile(){
+  const u = DB.user;
+  return `
+    <div class="eyebrow">MY PROFILE</div>
+    <h1>운전자 프로필 설정</h1>
+    <p class="sub">운전면허 및 소유 차량 정보를 관리하여 맞춤형 안전 등급을 제공받습니다.</p>
+
+    <div class="card">
+      <div class="section-title" style="margin-top:0;"><span class="num">A</span> 인적 사항</div>
+      <div class="row">
+        <div>
+          <label>운전자 성명</label>
+          <input type="text" id="p-name" value="${esc(u.name)}">
+        </div>
+        <div>
+          <label>면허 등급</label>
+          <select id="p-license">
+            <option ${u.license==='1종 보통'?'selected':''}>1종 보통</option>
+            <option ${u.license==='2종 보통 (자동)'?'selected':''}>2종 보통 (자동)</option>
+            <option ${u.license==='1종 대형'?'selected':''}>1종 대형</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="p-has-license" ${u.hasLicense?'checked':''} style="width:auto;"> 현재 운전면허증 실물 소지 중
+        </label>
+      </div>
+
+      <hr class="div">
+
+      <div class="section-title"><span class="num">B</span> 차량 등록 정보</div>
+      <div class="row">
+        <div>
+          <label>차량 번호</label>
+          <input type="text" id="p-car-number" value="${esc(u.carNumber)}">
+        </div>
+        <div>
+          <label>차종 구분</label>
+          <input type="text" id="p-car-type" value="${esc(u.carType)}">
+        </div>
+      </div>
+
+      <button class="btn primary" style="margin-top:24px;" data-action="save-profile">프로필 정보 업데이트</button>
+    </div>
+  `;
+}
+
+function renderFooter(){
+  return `
+  <footer>
+    <p>안전 운전하세요! 🚗💨</p>
+    <p style="margin-top:6px; font-weight:600; color:var(--ink);">Platform designed by ${esc(DB.meta.author)}</p>
+  </footer>`;
+}
+
+/* ============== EVENT HANDLERS & INTERACTIONS ============== */
+function attachHandlers(){
+  // 내비게이션 전환 링크 연동
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.addEventListener('click', () => nav(el.getAttribute('data-nav')));
+  });
+
+  // 인터랙티브 체크리스트 상태 스위칭 토글
+  document.querySelectorAll('.checklist li').forEach(el => {
+    el.addEventListener('click', () => {
+      const itemId = el.getAttribute('data-item-id');
+      let foundItem = null;
+
+      DB.steps.forEach(s => s.substeps.forEach(sub => {
+        const target = sub.items.find(i => i.id === itemId);
+        if(target) foundItem = target;
+      }));
+
+      if(foundItem){
+        foundItem.checked = !foundItem.checked;
+        if(foundItem.checked) {
+          showToast(`확인 완료: ${foundItem.text}`);
+        }
+        render();
+      }
+    });
+  });
+
+  // Action 라우터 분기 매핑
+  const action = (selector, callback) => {
+    const el = document.querySelector(selector);
+    if(el) el.addEventListener('click', callback);
+  };
+
+  // 프로필 데이터 저장 기능
+  action('[data-action="save-profile"]', () => {
+    DB.user.name = document.querySelector('#p-name').value.trim() || DB.user.name;
+    DB.user.license = document.querySelector('#p-license').value;
+    DB.user.hasLicense = document.querySelector('#p-has-license').checked;
+    DB.user.carNumber = document.querySelector('#p-car-number').value.trim();
+    DB.user.carType = document.querySelector('#p-car-type').value.trim();
+    
+    showToast("운전자 안전 정보가 반영되었습니다.");
+    render();
+  });
+
+  // 동적 가이드 추가 엔진 등록
+  action('[data-action="add-substep"]', () => {
+    const stepId = document.querySelector('#m-step-id').value;
+    const title = document.querySelector('#m-sub-title').value.trim();
+    const type = document.querySelector('#m-sub-type').value;
+    const note = document.querySelector('#m-sub-note').value.trim();
+    const rawItems = document.querySelector('#m-sub-items').value;
+
+    if(!title || !rawItems) {
+      showToast("타이틀과 체크리스트 항목을 입력해주세요.");
+      return;
+    }
+
+    const itemsArray = rawItems.split(',').map((item, idx) => {
+      return {
+        id: "dynamic_" + Date.now() + "_" + idx,
+        text: item.trim(),
+        checked: false
+      };
+    }).filter(i => i.text.length > 0);
+
+    const targetStep = DB.steps.find(s => s.id === stepId);
+    if(targetStep) {
+      targetStep.substeps.push({
+        id: "sub_" + Date.now(),
+        title,
+        type,
+        note,
+        items: itemsArray
+      });
+      showToast("새로운 가이드 프로세스가 조립·추가되었습니다.");
+      nav('guide'); // 완료 후 가이드 뷰로 이동
+    }
+  });
+}
+
+/* ============== INITIALIZE ============== */
+render();
+</script>
+</body>
+</html>
